@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+</head>
+<body>
+
+    <h1 th:text="'Buna! ' + ${currentUser.nume}" th:if="${currentUser != null}">Buna!</h1>
+
+    Selecteaza ce tip de utilizator esti:
+
+    <form th:action="@{/setCurrentUser}" method="post">
+        <select name="idUtilizator">
+            <option value="" selected disabled>
+                -- Alege ce utilizator esti --
+            </option>
+            <option th:each="u : ${utilizatori}"
+                    th:value="${u.id}"
+                    th:text="${u.nume + ' - ' + u.tipUtilizator}"
+                    th:selected="${currentUser != null and currentUser.id == u.id}">
+                >
+            </option>
+        </select>
+
+        <button type="submit">
+            Selecteaza utilizator
+        </button>
+    </form>
+
+    <table th:if="${currentUser != null and currentUser.tipUtilizator.name() == 'ADMINISTRATOR'}">        <tr>
+            <th>Id Comanda</th>
+            <th>Id Chelner</th>
+            <th>Nume chelner</th>
+            <th>Preparate</th>
+            <th>Tip Comanda</th>
+            <th>Sterge Comanda</th>
+        </tr>
+
+        <th:block th:each="utilizator : ${utilizatori}" th:if="${utilizator.tipUtilizator.name()=='CHELNER'}">
+
+            <tr th:each="comanda : ${utilizator.comenzi}"
+                th:if="${utilizator.comenzi != null and !utilizator.comenzi.isEmpty()}">
+
+                <td th:text="${comanda.id}"></td>
+                <td th:text="${utilizator.id}"></td>
+                <td th:text="${utilizator.nume}"></td>
+                <td th:text="${comanda.preparate}"></td>
+                <td th:text="${comanda.tipComanda}"></td>
+
+                <td th:if="${comanda.tipComanda.name()=='ANULATA'}">
+                    <a th:href="@{/deleteComanda/{id}(id=${comanda.id})}">
+                        Sterge comanda
+                    </a>
+                </td>
+            </tr>
+
+        </th:block>
+    </table>
+
+    <div th:if="${currentUser != null and currentUser.tipUtilizator.name() == 'CHELNER'}">
+    <h2>Adauga Comanda</h2>
+    <form th:action="@{/postComanda}" th:object="${comanda}" method="post">
+        <label>Preparate</label>
+        <input type="text" th:field="*{preparate}" placeholder="Preparate"/>
+        <label>Status Comanda</label>
+        <select th:field="*{tipComanda}">
+            <option th:value="'PLASATA'" th:text="PLASATA"></option>
+            <option th:value="'IN_PREPARARE'" th:text="IN_PREPARARE"></option>
+            <option th:value="'SERVITA'" th:text="SERVITA"></option>
+            <option th:value="'ANULATA'" th:text="ANULATA"></option>
+        </select>
+        <button type="submit">Adauga comanda</button>
+    </form>
+        <table>
+            <tr>
+                <th>Id Comanda</th>
+                <th>Preparate</th>
+                <th>Tip Comanda</th>
+                <th>Actualizeaza Comanda</th>
+            </tr>
+                <tr th:each="comanda : ${comenzi}"
+                    th:if="${comenzi != null and !comenzi.isEmpty()}">
+                    <td th:text="${comanda.id}"></td>
+                    <td th:text="${comanda.preparate}"></td>
+                    <td>
+                        <form th:action="@{/actualizeazaComanda}" method="post">
+                            <input type="hidden" name="idComanda" th:value="${comanda.id}" />
+
+                            <select name="tipComanda">
+                                <option value="PLASATA"
+                                        th:selected="${comanda.tipComanda.name() == 'PLASATA'}">
+                                    PLASATA
+                                </option>
+
+                                <option value="IN_PREPARARE"
+                                        th:selected="${comanda.tipComanda.name() == 'IN_PREPARARE'}">
+                                    IN_PREPARARE
+                                </option>
+
+                                <option value="SERVITA"
+                                        th:selected="${comanda.tipComanda.name() == 'SERVITA'}">
+                                    SERVITA
+                                </option>
+
+                                <option value="ANULATA"
+                                        th:selected="${comanda.tipComanda.name() == 'ANULATA'}">
+                                    ANULATA
+                                </option>
+                            </select>
+
+                            <button type="submit">Actualizeaza comanda</button>
+                        </form>
+                    </td>
+                </tr>
+
+            </th:block>
+        </table>
+    </div>
+
+
+</body>
+</html>
